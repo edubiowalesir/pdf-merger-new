@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Merger — Merge & Shuffle PDFs Instantly</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">⬛</span>
+      <span class="logo-text">PDF<strong>Merge</strong></span>
+    </div>
+    <div class="header-meta">No upload. No compression. 100% local.</div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Merge PDFs<br /><span class="accent">Without Limits.</span></h1>
+      <p class="subtitle">100+ pages. Zero compression. All processing happens in your browser — nothing is uploaded.</p>
+    </section>
+
+    <!-- Drop Zone -->
+    <section class="drop-zone-wrapper">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-inner">
+          <div class="drop-icon">📄</div>
+          <p class="drop-text">Drop PDF files here</p>
+          <p class="drop-sub">or</p>
+          <label class="btn-upload" for="fileInput">Browse Files</label>
+          <input type="file" id="fileInput" accept=".pdf" multiple hidden />
+        </div>
+      </div>
+    </section>
+
+    <!-- File List -->
+    <section class="file-list-section" id="fileListSection" style="display:none;">
+      <div class="section-header">
+        <h2>Files <span id="fileCount" class="badge">0</span></h2>
+        <div class="section-actions">
+          <span class="info-tag" id="totalPages">0 pages total</span>
+          <button class="btn-text" id="addMoreBtn">+ Add More</button>
+          <input type="file" id="addMoreInput" accept=".pdf" multiple hidden />
+        </div>
+      </div>
+
+      <div class="file-list" id="fileList">
+        <!-- file cards injected by JS -->
+      </div>
+
+      <!-- Options Row -->
+      <div class="options-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="shuffleToggle" />
+          <span class="toggle-switch"></span>
+          <span>Shuffle Pages Randomly</span>
+        </label>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button class="btn-reset" id="resetBtn">↺ Reset All</button>
+        <button class="btn-merge" id="mergeBtn">Merge PDFs →</button>
+      </div>
+    </section>
+
+    <!-- Progress -->
+    <section class="progress-section" id="progressSection" style="display:none;">
+      <div class="progress-card">
+        <div class="progress-label" id="progressLabel">Preparing merge…</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="result-section" id="resultSection" style="display:none;">
+      <div class="result-card">
+        <div class="result-icon">✅</div>
+        <h2>Merge Complete!</h2>
+        <div class="result-meta" id="resultMeta"></div>
+        <button class="btn-download" id="downloadBtn">⬇ Download Merged PDF</button>
+        <button class="btn-reset secondary" id="resetBtn2">↺ Start Over</button>
+      </div>
+    </section>
+
+    <!-- Features Strip -->
+    <section class="features">
+      <div class="feature">
+        <span>🔒</span>
+        <p>100% Private<br/><small>Files never leave your device</small></p>
+      </div>
+      <div class="feature">
+        <span>⚡</span>
+        <p>No Compression<br/><small>Original quality preserved</small></p>
+      </div>
+      <div class="feature">
+        <span>📑</span>
+        <p>100+ Pages<br/><small>Handle large PDFs easily</small></p>
+      </div>
+      <div class="feature">
+        <span>🔀</span>
+        <p>Shuffle Pages<br/><small>Randomize page order</small></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>PDF Merger · Client-side only · No data collection · Open Source</p>
+    <p><a href="https://github.com/rahul65ar/pdf-merger" target="_blank">⭐ Star on GitHub</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

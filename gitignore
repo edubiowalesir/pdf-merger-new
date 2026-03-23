@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (if ever used)
+node_modules/
+npm-debug.log
+
+# Python (if ever used)
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+
+# Build output
+dist/
+build/
