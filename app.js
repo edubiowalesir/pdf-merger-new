@@ -227,16 +227,16 @@ async function mergePdfs() {
     const merged = await PDFDocument.create();
     const doShuffle = shuffleToggle.checked;
 
-    // Build ordered list of (file, pageIndex) pairs
-    let pageQueue = [];
+    // Step 1: Load all source PDFs and collect page indices
+    let pageQueue = []; // { srcDoc, pageIndex }
 
     for (let i = 0; i < state.files.length; i++) {
       const entry = state.files[i];
-      const pct = (i / state.files.length) * 40;
-      setProgress(pct, `Reading file ${i + 1} of ${state.files.length}…`);
+      const pct = ((i + 1) / state.files.length) * 40;
+      setProgress(pct, `Loading file ${i + 1} of ${state.files.length}: ${entry.name}`);
 
       const buf = await entry.file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(buf, { ignoreEncryption: false });
+      const srcDoc = await PDFDocument.load(buf);
       const count = srcDoc.getPageCount();
 
       for (let p = 0; p < count; p++) {
@@ -244,25 +244,36 @@ async function mergePdfs() {
       }
     }
 
-    // Shuffle if toggled
+    const total = pageQueue.length;
+
+    // Step 2: Shuffle if toggled
     if (doShuffle) {
       pageQueue = shuffle(pageQueue);
-      setProgress(45, 'Pages shuffled randomly…');
+      setProgress(42, `Shuffling ${total} pages randomly…`);
+      await new Promise(r => setTimeout(r, 200));
     }
 
-    // Copy pages into merged document
-    const total = pageQueue.length;
+    // Step 3: Copy pages — group by srcDoc to batch copyPages calls efficiently
+    setProgress(45, 'Copying pages…');
+
+    // Group consecutive pages from the same doc for efficiency
+    // But since shuffle may mix them, we copy one-by-one using copyPages
     for (let i = 0; i < pageQueue.length; i++) {
       const { srcDoc, pageIndex } = pageQueue[i];
-      const [copiedPage] = await merged.copyPagesFrom(srcDoc, [pageIndex]);
-      merged.addPage(copiedPage);
+
+      // pdf-lib API: merged.copyPages(srcDoc, [indices]) returns array of copied pages
+      const [page] = await merged.copyPages(srcDoc, [pageIndex]);
+      merged.addPage(page);
 
       const pct = 45 + ((i + 1) / total) * 50;
       setProgress(pct, `Merging page ${i + 1} of ${total}…`);
     }
 
-    setProgress(98, 'Finalizing PDF…');
-    const mergedBytes = await merged.save({ useObjectStreams: false }); // no compression
+    setProgress(97, 'Saving final PDF…');
+    await new Promise(r => setTimeout(r, 100));
+
+    // Save with no extra compression to preserve original quality
+    const mergedBytes = await merged.save({ useObjectStreams: false });
     state.mergedBlob = new Blob([mergedBytes], { type: 'application/pdf' });
     state.mergedPageCount = total;
 
@@ -275,7 +286,7 @@ async function mergePdfs() {
     resultMeta.textContent = `${total} pages · ${formatBytes(mergedBytes.byteLength)} · ${state.files.length} file${state.files.length > 1 ? 's' : ''} merged${doShuffle ? ' · shuffled' : ''}`;
 
   } catch (err) {
-    console.error(err);
+    console.error('Merge error:', err);
     progressSection.style.display = 'none';
     fileListSection.style.display = 'block';
     showToast('Merge failed: ' + (err.message || 'Unknown error'), 'error');
