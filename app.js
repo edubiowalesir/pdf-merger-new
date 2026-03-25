@@ -335,10 +335,25 @@ dropZone.addEventListener('drop', e => {
   dropZone.classList.remove('dragover');
   addFiles(e.dataTransfer.files);
 });
-dropZone.addEventListener('click', () => fileInput.click());
+// Fix: label inside dropZone already opens fileInput natively.
+// If we also fire fileInput.click() on every dropZone click, the dialog opens
+// twice — the first selection gets cancelled, so files only appear on the 2nd try.
+// Solution: skip programmatic click when the click came from the label itself.
+dropZone.addEventListener('click', e => {
+  if (e.target.closest('label')) return;
+  fileInput.click();
+});
 
-fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
-addMoreInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+fileInput.addEventListener('change', e => {
+  if (!e.target.files.length) return;
+  addFiles(e.target.files);
+  e.target.value = '';
+});
+addMoreInput.addEventListener('change', e => {
+  if (!e.target.files.length) return;
+  addFiles(e.target.files);
+  e.target.value = '';
+});
 addMoreBtn.addEventListener('click', () => addMoreInput.click());
 
 mergeBtn.addEventListener('click', mergePdfs);
